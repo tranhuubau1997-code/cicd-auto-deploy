@@ -1,4 +1,4 @@
-name: CI/CD Demo
+name: Auto Deploy
 
 on:
   push:
@@ -6,15 +6,20 @@ on:
       - main
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-
-      - name: Show files
-        run: ls
-
-      - name: Build Docker Image
-        run: docker build -t myapp .
+      - name: Deploy to Ubuntu Server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            cd ~/cicd-auto-deploy
+            git pull origin main
+            docker stop cicd-demo || true
+            docker rm cicd-demo || true
+            docker build -t cicd-demo .
+            docker run -d --name cicd-demo -p 3000:3000 cicd-demo
