@@ -10,16 +10,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy to Ubuntu Server
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy to EC2
         uses: appleboy/ssh-action@master
+
         with:
-          host: ${{ secrets.HOST }}
-          username: ${{ secrets.USERNAME }}
-          key: ${{ secrets.SSH_KEY }}
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+
           script: |
-            cd ~/cicd-auto-deploy
+            cd /home/ubuntu
+
+            if [ ! -d "app" ]; then
+              git clone https://github.com/tranhuubau1997-code/cicd-auto-deploy.git app
+            fi
+
+            cd app
+
             git pull origin main
-            docker stop cicd-demo || true
-            docker rm cicd-demo || true
-            docker build -t cicd-demo .
-            docker run -d --name cicd-demo -p 3000:3000 cicd-demo
+
+            docker stop myapp || true
+            docker rm myapp || true
+
+            docker build -t myapp .
+
+            docker run -d -p 3000:3000 --name myapp myapp
