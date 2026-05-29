@@ -1,40 +1,47 @@
-name: Auto Deploy
+const express = require('express');
+const app = express();
 
-on:
-  push:
-    branches:
-      - main
+app.get('/', (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>CI/CD Auto Deploy</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          background: #f4f6f8;
+          text-align: center;
+          padding-top: 100px;
+        }
+        .card {
+          background: white;
+          padding: 40px;
+          margin: auto;
+          width: 500px;
+          border-radius: 12px;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+          color: #2563eb;
+        }
+        p {
+          color: #333;
+          font-size: 18px;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <h1>CI/CD Auto Deploy Project</h1>
+        <p>Ứng dụng đã được deploy tự động lên AWS EC2 bằng GitHub Actions.</p>
+        <p>Docker + GitHub Actions + AWS EC2</p>
+      </div>
+    </body>
+    </html>
+  `);
+});
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Deploy to EC2
-        uses: appleboy/ssh-action@master
-
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USERNAME }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-
-          script: |
-            cd /home/ubuntu
-
-            if [ ! -d "app" ]; then
-              git clone https://github.com/tranhuubau1997-code/cicd-auto-deploy.git app
-            fi
-
-            cd app
-
-            git pull origin main
-
-            docker stop myapp || true
-            docker rm myapp || true
-
-            docker build -t myapp .
-
-            docker run -d -p 3000:3000 --name myapp myapp
+app.listen(3000, () => {
+  console.log('Server running on port 3000');
+});
